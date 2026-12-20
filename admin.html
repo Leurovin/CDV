@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cartes de visite - administration</title>
+<!-- CDV administration - version 201226-0821 -->
+<meta name="theme-color" content="#0b5fa5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script src="config.js"></script>
+<style>
+  :root { --c: #0b5fa5; --bg: #f3f5f8; --tx: #1c2430; --mu: #5b6676; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--tx);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--c); color: #fff; padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 1.1rem; flex: 1; }
+  #st { font-size: .8rem; opacity: .95; }
+  main { max-width: 860px; margin: 0 auto; padding: 14px; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; background: var(--c); color: #fff; }
+  button.alt { background: #fff; color: var(--c); border: 1.5px solid var(--c); }
+  button.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); padding: 5px 10px; font-size: .85rem; }
+  button.sm { padding: 5px 10px; font-size: .85rem; }
+  button:disabled { opacity: .5; }
+  a.btn { font-size: .85rem; padding: 5px 10px; border-radius: 10px; background: #fff; color: var(--c); border: 1.5px solid var(--c); text-decoration: none; }
+  .box { background: #fff; border-radius: 14px; box-shadow: 0 1px 8px rgba(0,0,0,.07); padding: 16px; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { background: #fff; color: var(--c); border: 1.5px solid var(--c); }
+  .tabs button.on { background: var(--c); color: #fff; }
+  label { display: block; margin: 10px 0 3px; font-size: .88rem; color: var(--mu); }
+  input[type=text], input[type=email], input[type=tel], input[type=password], textarea {
+    width: 100%; font: inherit; padding: 9px; border: 1px solid #c9d0da; border-radius: 9px; background: #fff; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #edf0f4; }
+  .row:first-child { border-top: 0; }
+  .row .nm { flex: 1; min-width: 160px; }
+  .row small { color: var(--mu); display: block; }
+  .tag { font-size: .72rem; padding: 2px 8px; border-radius: 99px; background: #e6f4ea; color: #1b7a3a; }
+  .tag.off { background: #eceff3; color: #5b6676; }
+  .tag.wait { background: #fff3cd; color: #7a5b00; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 7px 6px; border-top: 1px solid #edf0f4; vertical-align: top; }
+  th { color: var(--mu); font-weight: 600; font-size: .78rem; text-transform: uppercase; border-top: 0; }
+  .err { color: #b3261e; font-size: .9rem; min-height: 1.2em; margin-top: 8px; }
+  .hint { color: var(--mu); font-size: .85rem; }
+  dialog { border: 0; border-radius: 16px; max-width: 520px; width: calc(100% - 24px); padding: 18px; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .chk { display: flex; gap: 8px; align-items: center; color: var(--tx); font-size: 1rem; }
+  .btns { display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end; }
+  .scroll { overflow-x: auto; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cartes de visite</h1>
+  <span id="st"></span>
+  <button class="ghost" id="bOut" type="button" hidden>Se déconnecter</button>
+</header>
+<main>
+  <section id="login" class="box">
+    <form id="loginForm">
+      <label for="pw">Mot de passe administrateur</label>
+      <input type="password" id="pw" autocomplete="current-password">
+      <div class="btns"><button type="submit">Valider</button></div>
+      <div class="err" id="lerr" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="tabs">
+      <button type="button" data-t="cards" class="on">Cartes</button>
+      <button type="button" data-t="stats">Suivi</button>
+      <button type="button" data-t="ech">Échanges</button>
+    </div>
+
+    <div id="t-cards" class="box">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <button type="button" id="bNew">Nouvelle carte</button>
+        <button type="button" class="alt" id="bExp">Exporter cards.json</button>
+      </div>
+      <p class="hint">Les modifications faites sans réseau sont conservées sur cet appareil et envoyées au retour de la connexion. Le fichier cards.json sert de secours aux cartes quand Apps Script est injoignable (à déposer dans GitHub).</p>
+      <div id="list"></div>
+    </div>
+
+    <div id="t-stats" class="box" hidden>
+      <div class="scroll" id="statsBox"></div>
+    </div>
+
+    <div id="t-ech" class="box" hidden>
+      <button type="button" id="bEch">Charger les échanges</button>
+      <p class="hint">Les coordonnées reçues ne sont jamais conservées sur cet appareil : elles ne s'affichent que connecté.</p>
+      <div class="scroll" id="echBox"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dlgT"></h2>
+  <form id="form" novalidate><div id="fields"></div>
+    <div class="err" id="ferr" role="alert"></div>
+    <div class="btns"><button type="button" class="alt" id="fCancel">Annuler</button><button type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var STAMP = '201226-0821';
+  var GAS = typeof google !== 'undefined' && google.script && google.script.run;
+  var API = window.CDV_API || '';
+  var BASE = GAS ? 'https://cdv.vincentlefrant.fr/' : location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+  if (!GAS && 'serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  var FIELDS = [
+    ['id', 'Identifiant (dans l\'adresse de la carte)', 'text'], ['actif', 'Carte active', 'check'],
+    ['prenom', 'Prénom', 'text'], ['nom', 'NOM', 'text'],
+    ['poste', 'Poste', 'text'], ['poste_en', 'Poste (anglais)', 'text'],
+    ['structure', 'Structure', 'text'], ['telephone', 'Téléphone (vide = non affiché)', 'tel'],
+    ['email', 'Courriel', 'email'], ['site', 'Site Internet', 'text'],
+    ['rue', 'Rue', 'text'], ['cp', 'Code postal', 'text'], ['ville', 'Ville', 'text'],
+    ['observations', 'Observations', 'area'], ['observations_en', 'Observations (anglais)', 'area'],
+    ['logo', 'Logo (nom du fichier déposé dans logos/, ou adresse https)', 'text'], ['couleur', 'Couleur d\'accent (ex. #0b5fa5)', 'text']
+  ];
+  var PUB = FIELDS.map(function (f) { return f[0]; }).filter(function (k) { return k !== 'actif'; });
+
+  var KEY = 'cdv_adm';
+  var pw = '', cards = [], stats = {}, pending = [], lastSync = 0, syncing = false, editing = null;
+
+  function $(x) { return document.getElementById(x); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function ssGet(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function ssSet(k, v) { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) { } }
+  function persist() { lsSet(KEY, { cards: cards, stats: stats, pending: pending, lastSync: lastSync }); }
+
+  function fmtPhone(t) {
+    var d = String(t || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.indexOf('0033') === 0) d = d.slice(4); else if (d.indexOf('33') === 0) d = d.slice(2);
+    if (d.charAt(0) === '0') d = d.slice(1);
+    if (d.length !== 9) return String(t).trim();
+    return '+33 ' + d.charAt(0) + ' ' + d.slice(1).match(/.{2}/g).join(' ');
+  }
+
+  /* ----- Transport : Apps Script (google.script.run) ou GitHub (fetch) ----- */
+  function call(action, data) {
+    var body = { pw: pw, action: action, data: data || {} };
+    if (GAS) {
+      return new Promise(function (ok, ko) {
+        google.script.run.withSuccessHandler(ok).withFailureHandler(ko).adminApi(JSON.stringify(body));
+      });
+    }
+    if (!API) return Promise.reject(new Error('api'));
+    body.type = 'admin';
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  var MSG = { auth: 'Mot de passe incorrect.', lock: 'Trop d\'essais : accès bloqué 10 minutes.',
+              nopw: 'Aucun mot de passe défini dans le Sheet (menu Cartes de visite).',
+              max: 'Nombre maximum de cartes atteint (20).', id: 'Identifiant de carte invalide.' };
+  function msgFor(e) { return MSG[e] || ('Erreur : ' + e); }
+
+  /* ----- Etat et synchronisation ----- */
+  function setStatus() {
+    var on = navigator.onLine !== false, p = pending.length;
+    var s = on ? 'En ligne' : 'Hors ligne';
+    if (p) s += ' - ' + p + ' modification' + (p > 1 ? 's' : '') + ' en attente';
+    else if (lastSync) s += ' - synchronisé ' + new Date(lastSync).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    $('st').textContent = s;
+  }
+  function applyServer(j) {
+    cards = j.cards || []; stats = j.stats || {}; lastSync = Date.now(); persist();
+  }
+  function authFail(e) {
+    pw = ''; ssSet('cdv_pw', '');
+    $('app').hidden = true; $('login').hidden = false; $('bOut').hidden = true;
+    $('lerr').textContent = msgFor(e);
+  }
+  function sync() {
+    if (syncing || !pending.length || !pw || navigator.onLine === false) return Promise.resolve();
+    syncing = true; setStatus();
+    return call('save', { cards: pending }).then(function (j) {
+      syncing = false;
+      if (!j.ok) {
+        if (j.error === 'auth' || j.error === 'lock' || j.error === 'nopw') { authFail(j.error); return; }
+        pending = pending.filter(function (c) { return c.id !== j.id; });   // carte refusée : retirée de la file
+        persist(); alert(msgFor(j.error) + (j.id ? ' (' + j.id + ')' : '')); render(); return;
+      }
+      pending = []; applyServer(j); render();
+    }).catch(function () { syncing = false; setStatus(); });
+  }
+  function refresh() {
+    if (!pw || navigator.onLine === false) return Promise.resolve();
+    return sync().then(function () {
+      if (pending.length) return;
+      return call('list').then(function (j) {
+        if (!j.ok) { if (j.error === 'auth' || j.error === 'lock') authFail(j.error); return; }
+        applyServer(j); render();
+      });
+    }).catch(function () { setStatus(); });
+  }
+
+  /* ----- Affichage ----- */
+  function render() { setStatus(); renderCards(); renderStats(); }
+  function isPending(id) { return pending.some(function (c) { return c.id === id; }); }
+  function renderCards() {
+    var h = '';
+    cards.forEach(function (c) {
+      h += '<div class="row"><div class="nm"><b>' + esc((c.prenom + ' ' + c.nom).trim() || c.id) + '</b>' +
+        '<small>' + esc(c.id) + (c.structure ? ' - ' + esc(c.structure) : '') + '</small></div>' +
+        '<span class="tag ' + (c.actif ? '' : 'off') + '">' + (c.actif ? 'active' : 'désactivée') + '</span>' +
+        (isPending(c.id) ? '<span class="tag wait">en attente d\'envoi</span>' : '') +
+        '<button class="alt sm" data-a="edit" data-id="' + esc(c.id) + '">Modifier</button>' +
+        '<a class="btn" href="' + esc(BASE + '?c=' + c.id) + '" target="_blank" rel="noopener">Ouvrir</a>' +
+        '<button class="alt sm" data-a="copy" data-id="' + esc(c.id) + '">Copier le lien</button>' +
+        '<a class="btn" href="' + esc(BASE + '?c=' + c.id + '&m=qr') + '" target="_blank" rel="noopener">Mode QR</a></div>';
+    });
+    $('list').innerHTML = h || '<p class="hint">Aucune carte enregistrée sur cet appareil.</p>';
+  }
+  function renderStats() {
+    var ids = cards.map(function (c) { return c.id; });
+    var h = '<table><tr><th>Carte</th><th>Vues</th><th>Contact enregistré</th><th>QR affichés</th><th>Envois</th><th>Échanges</th><th>Dernière activité</th></tr>';
+    ids.forEach(function (id) {
+      var s = stats[id] || {};
+      h += '<tr><td>' + esc(id) + '</td><td>' + (s.vue || 0) + '</td><td>' + (s.enregistrement || 0) + '</td><td>' + (s.qr || 0) +
+        '</td><td>' + (s.partage || 0) + '</td><td>' + (s.echange || 0) + '</td><td>' +
+        (s.last ? esc(new Date(s.last).toLocaleString('fr-FR')) : '') + '</td></tr>';
+    });
+    $('statsBox').innerHTML = h + '</table>' + (lastSync ? '<p class="hint">Chiffres au ' + esc(new Date(lastSync).toLocaleString('fr-FR')) + '</p>' : '');
+  }
+
+  /* ----- Edition d'une carte ----- */
+  function buildForm() {
+    var h = '';
+    FIELDS.forEach(function (f) {
+      var k = f[0], id = 'f_' + k;
+      if (f[2] === 'check') h += '<label class="chk"><input type="checkbox" id="' + id + '"> ' + esc(f[1]) + '</label>';
+      else if (f[2] === 'area') h += '<label for="' + id + '">' + esc(f[1]) + '</label><textarea id="' + id + '" rows="2" maxlength="500"></textarea>';
+      else h += '<label for="' + id + '">' + esc(f[1]) + '</label><input type="' + (f[2] === 'text' ? 'text' : f[2]) + '" id="' + id + '" maxlength="500" autocomplete="off">';
+    });
+    $('fields').innerHTML = h;
+  }
+  function openEdit(id) {
+    var c = null;
+    cards.forEach(function (x) { if (x.id === id) c = x; });
+    editing = c ? c.id : null;
+    $('dlgT').textContent = c ? 'Modifier la carte' : 'Nouvelle carte';
+    $('ferr').textContent = '';
+    FIELDS.forEach(function (f) {
+      var el = $('f_' + f[0]), v = c ? c[f[0]] : (f[0] === 'actif' ? true : f[0] === 'couleur' ? '#0b5fa5' : '');
+      if (f[2] === 'check') el.checked = !!v; else el.value = v || '';
+    });
+    $('f_id').readOnly = !!c;
+    $('dlg').showModal();
+  }
+  function saveForm(ev) {
+    ev.preventDefault();
+    var c = {};
+    FIELDS.forEach(function (f) {
+      var el = $('f_' + f[0]);
+      c[f[0]] = f[2] === 'check' ? el.checked : el.value.trim();
+    });
+    c.id = c.id.toLowerCase();
+    var err = '';
+    if (!/^[a-z0-9_-]{1,40}$/.test(c.id)) err = 'Identifiant : lettres minuscules, chiffres, tiret, sans espace.';
+    else if (!c.prenom && !c.nom) err = 'Indiquez au moins un prénom ou un nom.';
+    else if (c.couleur && !/^#[0-9a-fA-F]{6}$/.test(c.couleur)) err = 'Couleur : format #0b5fa5.';
+    else if (!editing && cards.some(function (x) { return x.id === c.id; })) err = 'Cet identifiant existe déjà.';
+    else if (!editing && cards.length >= 20) err = 'Nombre maximum de cartes atteint (20).';
+    $('ferr').textContent = err;
+    if (err) return;
+    var i = -1;
+    cards.forEach(function (x, n) { if (x.id === c.id) i = n; });
+    if (i >= 0) cards[i] = c; else cards.push(c);
+    pending = pending.filter(function (x) { return x.id !== c.id; });
+    pending.push(c);
+    persist(); $('dlg').close(); render(); sync();
+  }
+
+  /* ----- Export cards.json ----- */
+  function exportJson() {
+    var out = { version: STAMP, cards: {} };
+    cards.forEach(function (c) {
+      if (!c.actif) return;
+      var o = {};
+      PUB.forEach(function (k) { o[k] = c[k] || ''; });
+      o.telephone = fmtPhone(o.telephone);
+      out.cards[c.id] = o;
+    });
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cards.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+  }
+
+  /* ----- Échanges (en ligne seulement, jamais gardés sur l'appareil) ----- */
+  function loadEch() {
+    $('echBox').innerHTML = '<p class="hint">Chargement…</p>';
+    call('echanges').then(function (j) {
+      if (!j.ok) { if (j.error === 'auth' || j.error === 'lock') authFail(j.error); else $('echBox').textContent = msgFor(j.error); return; }
+      var h = '<table><tr><th>Date</th><th>Carte</th><th>Nom</th><th>Courriel</th><th>Téléphone</th><th>Message</th></tr>';
+      j.echanges.forEach(function (e) {
+        h += '<tr><td>' + esc(e.date ? new Date(e.date).toLocaleString('fr-FR') : '') + '</td><td>' + esc(e.card) + '</td><td>' + esc(e.nom) +
+          '</td><td>' + esc(e.email) + '</td><td>' + esc(e.tel) + '</td><td>' + esc(e.message) + '</td></tr>';
+      });
+      $('echBox').innerHTML = h + '</table>' + (j.echanges.length ? '' : '<p class="hint">Aucun échange reçu.</p>');
+    }).catch(function () { $('echBox').innerHTML = '<p class="err">Disponible uniquement avec une connexion.</p>'; });
+  }
+
+  /* ----- Connexion ----- */
+  function showApp() {
+    $('login').hidden = true; $('app').hidden = false; $('bOut').hidden = false;
+    render();
+  }
+  $('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var p = $('pw').value; if (!p) return;
+    pw = p; $('lerr').textContent = '';
+    call('list').then(function (j) {
+      if (!j.ok) { pw = ''; $('lerr').textContent = msgFor(j.error); return; }
+      ssSet('cdv_pw', pw); $('pw').value = '';
+      if (!pending.length) applyServer(j);
+      showApp(); sync();
+    }).catch(function () {
+      if (cards.length) { ssSet('cdv_pw', pw); $('pw').value = ''; showApp(); }   // hors ligne : données de l'appareil
+      else { pw = ''; $('lerr').textContent = 'Connexion impossible et aucune donnée enregistrée sur cet appareil.'; }
+    });
+  });
+  $('bOut').onclick = function () { pw = ''; ssSet('cdv_pw', ''); $('app').hidden = true; $('login').hidden = false; $('bOut').hidden = true; $('pw').value = ''; };
+
+  /* ----- Evénements ----- */
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      ['cards', 'stats', 'ech'].forEach(function (t) { $('t-' + t).hidden = (t !== b.getAttribute('data-t')); });
+      if (b.getAttribute('data-t') === 'stats') refresh();
+    };
+  });
+  $('bNew').onclick = function () { openEdit(null); };
+  $('bExp').onclick = exportJson;
+  $('bEch').onclick = loadEch;
+  $('fCancel').onclick = function () { $('dlg').close(); };
+  $('form').addEventListener('submit', saveForm);
+  $('list').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-a]'); if (!b) return;
+    var id = b.getAttribute('data-id');
+    if (b.getAttribute('data-a') === 'edit') openEdit(id);
+    else if (b.getAttribute('data-a') === 'copy') {
+      var url = BASE + '?c=' + id + '&s=lien';
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le lien'; }, 1500); });
+      else window.prompt('Lien de la carte :', url);
+    }
+  });
+  window.addEventListener('online', function () { setStatus(); refresh(); });
+  window.addEventListener('offline', setStatus);
+
+  /* ----- Démarrage ----- */
+  buildForm();
+  var saved = lsGet(KEY);
+  if (saved) { cards = saved.cards || []; stats = saved.stats || {}; pending = saved.pending || []; lastSync = saved.lastSync || 0; }
+  setStatus();
+  pw = ssGet('cdv_pw');
+  if (pw) { showApp(); refresh(); }
+})();
+</script>
+</body>
+</html>
