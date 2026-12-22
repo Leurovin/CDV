@@ -1,6 +1,6 @@
-/* CDV - service worker - version 201226-0821 */
-var V = 'cdv-201226-0821';
-var SHELL = ['./', 'index.html', 'admin.html', 'config.js', 'qrcode.min.js',
+/* CDV - service worker - version 221226-0436 */
+var V = 'cdv-221226-0436';
+var SHELL = ['./', 'index.html', 'cartes.html', 'admin.html', 'config.js', 'qrcode.min.js',
   'manifest-admin.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mes cartes</title>
+<!-- CDV - Mes cartes (consultation et envoi, code PIN) - version 221226-0436 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0b5fa5">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root { --c: #0b5fa5; --bg: #eef1f6; --card: #fff; --tx: #1b2430; --mu: #667085; --line: #e8ecf2; --soft: #f4f6fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1218; --card: #171d26; --tx: #eef1f6; --mu: #9aa4b5; --line: #263041; --soft: #1e2632; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--tx); min-height: 100vh;
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  main { max-width: 460px; margin: 0 auto; padding: 16px 14px 28px; }
+  h1 { font-size: 1.35rem; margin: 6px 4px 14px; display: flex; align-items: center; gap: 10px; }
+  h1 span { flex: 1; }
+  button, a.btn { font: inherit; border: 0; border-radius: 12px; padding: 12px; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+  .main { background: var(--c); color: #fff; font-weight: 700; }
+  .alt { background: transparent; color: var(--c); border: 2px solid var(--c); font-weight: 600; }
+  .quiet { background: var(--soft); color: var(--tx); }
+  .link { background: none; color: var(--mu); padding: 6px 10px; font-size: .85rem; border-radius: 8px; }
+  .box { background: var(--card); border-radius: 20px; box-shadow: 0 8px 26px rgba(16,24,40,.12); padding: 18px; }
+  label { display: block; margin: 0 0 6px; color: var(--mu); font-size: .9rem; }
+  input { width: 100%; font: inherit; font-size: 1.6rem; letter-spacing: .4em; text-align: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--tx); }
+  .err { color: #d92d20; min-height: 1.3em; margin: 8px 0; font-size: .92rem; text-align: center; }
+  .hint { color: var(--mu); font-size: .85rem; text-align: center; margin: 10px 0 0; }
+  .item { background: var(--card); border-radius: 18px; box-shadow: 0 4px 16px rgba(16,24,40,.1); padding: 14px; margin-bottom: 12px; border-left: 6px solid var(--c); }
+  .top { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .lg { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
+  .lg img { max-width: 100%; max-height: 100%; object-fit: contain; padding: 3px; }
+  .lg b { color: var(--c); font-size: 1.1rem; }
+  .nm b { display: block; font-size: 1.05rem; }
+  .nm small { color: var(--mu); }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .acts .wide { grid-column: 1 / -1; }
+  .qrv { text-align: center; }
+  .qrv h2 { margin: 4px 0 2px; font-size: 1.4rem; }
+  .qrv p { margin: 0 0 10px; color: var(--mu); }
+  .qr { max-width: 400px; margin: 0 auto 14px; background: #fff; border-radius: 16px; padding: 12px; }
+  .qr svg { width: 100%; height: auto; display: block; }
+  .btns { display: grid; gap: 8px; }
+  [hidden] { display: none !important; }
+  .off { font-size: .8rem; color: var(--mu); text-align: center; margin: 4px 0 12px; }
+</style>
+</head>
+<body>
+<main>
+  <section id="vLogin" hidden>
+    <h1><span>Mes cartes</span></h1>
+    <form class="box" id="fLogin" novalidate>
+      <label for="pin">Code PIN (4 à 8 chiffres)</label>
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" autofocus>
+      <div class="err" id="lerr" role="alert"></div>
+      <button class="main" type="submit" style="width:100%">Valider</button>
+      <p class="hint">Cet appareil reste connecté 30 jours.</p>
+    </form>
+  </section>
+
+  <section id="vList" hidden>
+    <h1><span>Mes cartes</span><button class="link" id="bOut" type="button">Se déconnecter</button></h1>
+    <p class="off" id="off" hidden>Hors ligne : les cartes enregistrées sur cet appareil restent utilisables.</p>
+    <div id="items"></div>
+  </section>
+
+  <section id="vQr" class="qrv" hidden>
+    <div class="box">
+      <h2 id="qName"></h2>
+      <p id="qSub"></p>
+      <div class="qr" id="qBox"></div>
+      <div class="btns">
+        <button class="main" type="button" id="qShare">Envoyer cette carte</button>
+        <button class="quiet" type="button" id="qBack">Retour à mes cartes</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="qrcode.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var API = window.CDV_API || '';
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  var TK = 'cdv_view_tok', LK = 'cdv_view_list', QK = 'cdv_queue';
+  var qs = new URLSearchParams(location.search);
+  var want = (qs.get('c') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  var ua = navigator.userAgent || '';
+  var device = /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'autre';
+  var tok = '', cards = [], current = null, jumped = false;
+
+  function $(x) { return document.getElementById(x); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function show(id) { ['vLogin', 'vList', 'vQr'].forEach(function (x) { $(x).hidden = (x !== id); }); }
+
+  /* ----- API ----- */
+  function post(body) {
+    return fetch(API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  var MSG = { auth: 'PIN incorrect.', lock: 'Trop d\'essais : accès bloqué 15 minutes.', nopin: 'Aucun PIN n\'est encore défini.',
+              token: 'Session expirée : saisissez de nouveau le PIN.' };
+
+  /* ----- Suivi (même file d'attente hors ligne que la carte) ----- */
+  function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function enqueue(it) { var q = lsGet(QK) || []; q.push(it); lsSet(QK, q.slice(-200)); }
+  var flushing = false;
+  function flush() {
+    if (flushing || !API || navigator.onLine === false) return;
+    var q = lsGet(QK) || []; if (!q.length) return;
+    flushing = true; var i = 0;
+    (function next() {
+      if (i >= q.length) { flushing = false; return; }
+      var it = q[i++];
+      post(it).then(function () { lsSet(QK, (lsGet(QK) || []).filter(function (x) { return x.k !== it.k; })); next(); })
+        .catch(function () { flushing = false; });
+    })();
+  }
+  function log(card, ev) {
+    try { enqueue({ type: 'event', card: card, event: ev, source: 'lien', lang: 'fr', device: device, ts: Date.now(), k: rid() }); flush(); } catch (e) { }
+  }
+  window.addEventListener('online', function () { flush(); refresh(); setOff(); });
+  window.addEventListener('offline', setOff);
+  function setOff() { $('off').hidden = navigator.onLine !== false; }
+
+  /* ----- Liste ----- */
+  function initials(c) { return ((c.prenom || '').charAt(0) + (c.nom || '').charAt(0)).toUpperCase() || '?'; }
+  function logoOk(l) { return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(l || '') || /^https:\/\//i.test(l || ''); }
+  function color(c) { return /^#[0-9a-f]{6}$/i.test(c.couleur) ? c.couleur : '#0b5fa5'; }
+  function name(c) { return (c.prenom + ' ' + c.nom).trim(); }
+  function cardUrl(id, s) { return location.origin + location.pathname.replace(/[^\/]*$/, '') + '?c=' + encodeURIComponent(id) + '&s=' + s; }
+
+  function renderList() {
+    var h = '';
+    cards.forEach(function (c) {
+      h += '<div class="item" style="--c:' + color(c) + '"><div class="top"><div class="lg">' +
+        (logoOk(c.logo) ? '<img src="' + esc(c.logo) + '" alt="">' : '<b>' + esc(initials(c)) + '</b>') +
+        '</div><div class="nm"><b>' + esc(c.structure || name(c)) + '</b><small>' + esc(name(c)) + (c.poste ? ' - ' + esc(c.poste) : '') + '</small></div></div>' +
+        '<div class="acts"><button class="main wide" data-a="qr" data-id="' + esc(c.id) + '" style="background:' + color(c) + '">Afficher le QR code</button>' +
+        '<button class="alt" data-a="send" data-id="' + esc(c.id) + '" style="color:' + color(c) + ';border-color:' + color(c) + '">Envoyer</button>' +
+        '<button class="quiet" data-a="copy" data-id="' + esc(c.id) + '">Copier le lien</button></div></div>';
+    });
+    $('items').innerHTML = h || '<p class="hint">Aucune carte active.</p>';
+    show('vList'); setOff();
+    if (want && !jumped) { jumped = true; if (find(want)) openQr(want); }
+  }
+  function find(id) { var r = null; cards.forEach(function (c) { if (c.id === id) r = c; }); return r; }
+
+  /* ----- QR plein écran et envoi ----- */
+  function qrSvg(url) { var q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ scalable: true, margin: 2 }); }
+  function openQr(id) {
+    var c = find(id); if (!c) return;
+    current = c;
+    $('qName').textContent = name(c); $('qSub').textContent = c.structure || c.poste || '';
+    $('qBox').innerHTML = qrSvg(cardUrl(id, 'qr'));
+    $('qShare').hidden = !navigator.share;
+    show('vQr'); log(id, 'qr');
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) { }
+  }
+  function send(id) {
+    var c = find(id); if (!c) return;
+    log(id, 'partage');
+    var url = cardUrl(id, 'lien');
+    if (navigator.share) navigator.share({ title: name(c) + (c.structure ? ' - ' + c.structure : ''), url: url }).catch(function () { });
+    else copy(url);
+  }
+  function copy(url, btn) {
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { if (btn) { var t = btn.textContent; btn.textContent = 'Copié'; setTimeout(function () { btn.textContent = t; }, 1500); } });
+    else window.prompt('Lien de la carte :', url);
+  }
+  $('items').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-a]'); if (!b) return;
+    var id = b.getAttribute('data-id'), a = b.getAttribute('data-a');
+    if (a === 'qr') openQr(id); else if (a === 'send') send(id); else if (a === 'copy') copy(cardUrl(id, 'lien'), b);
+  });
+  $('qShare').onclick = function () { if (current) send(current.id); };
+  $('qBack').onclick = function () { current = null; show('vList'); };
+
+  /* ----- Connexion ----- */
+  function toLogin(msg) { tok = ''; lsSet(TK, null); $('lerr').textContent = msg || ''; show('vLogin'); }
+  $('fLogin').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var p = $('pin').value.trim(); if (!p) return;
+    $('lerr').textContent = '';
+    post({ type: 'api', action: 'login', role: 'view', pin: p }).then(function (j) {
+      if (!j.ok) { $('lerr').textContent = MSG[j.error] || ('Erreur : ' + j.error); return; }
+      tok = j.token; lsSet(TK, { t: j.token, exp: j.exp }); $('pin').value = '';
+      return refresh();
+    }).catch(function () { $('lerr').textContent = 'Connexion impossible : la première connexion nécessite le réseau.'; });
+  });
+  $('bOut').onclick = function () {
+    var t = tok;
+    if (t && navigator.onLine !== false) post({ type: 'api', action: 'logout', token: t }).catch(function () { });
+    lsSet(LK, null); cards = []; toLogin('');
+  };
+  function refresh() {
+    if (!tok || navigator.onLine === false) return Promise.resolve();
+    return post({ type: 'api', action: 'cards', token: tok }).then(function (j) {
+      if (!j.ok) { if (j.error === 'token') toLogin(MSG.token); return; }
+      cards = j.cards || []; lsSet(LK, cards); renderList();
+    }).catch(function () { });
+  }
+
+  /* ----- Démarrage : session de 30 jours conservée sur l'appareil ----- */
+  var st = lsGet(TK);
+  if (st && st.t && st.exp > Date.now()) {
+    tok = st.t; cards = lsGet(LK) || [];
+    if (cards.length) renderList(); else show('vList');
+    refresh();
+  } else show('vLogin');
+  flush();
+})();
+</script>
+</body>
+</html>

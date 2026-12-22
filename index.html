@@ -2,70 +2,82 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Carte de visite</title>
+<!-- CDV - carte de visite numérique - version 221226-0436 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0b5fa5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<!-- CDV - carte de visite numérique - version 201226-0821 -->
 <style>
-  :root { --c: #0b5fa5; --bg: #f3f5f8; --tx: #1c2430; --mu: #5b6676; }
+  :root { --c: #0b5fa5; --bg: #eef1f6; --card: #fff; --tx: #1b2430; --mu: #667085; --line: #e8ecf2; --soft: #f4f6fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1218; --card: #171d26; --tx: #eef1f6; --mu: #9aa4b5; --line: #263041; --soft: #1e2632; }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--tx);
-         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 460px; margin: 0 auto; padding: 16px; }
-  .card { background: #fff; border-radius: 18px; box-shadow: 0 2px 14px rgba(0,0,0,.08); overflow: hidden; }
-  .band { background: var(--c); height: 10px; }
-  .head { padding: 22px 22px 6px; text-align: center; }
-  .head img { max-width: 160px; max-height: 90px; margin-bottom: 12px; }
-  h1 { margin: 0; font-size: 1.55rem; }
-  .role { margin: 4px 0 0; color: var(--mu); }
-  .role b { color: var(--tx); }
-  .rows { padding: 8px 22px 4px; }
-  .row { padding: 10px 0; border-top: 1px solid #edf0f4; }
-  .row small { display: block; color: var(--mu); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
-  .row a { color: var(--c); text-decoration: none; word-break: break-word; }
-  .obs { white-space: pre-line; }
-  .actions { padding: 14px 22px 22px; display: grid; gap: 10px; }
-  button { font: inherit; border: 0; border-radius: 12px; padding: 14px; cursor: pointer; }
-  .main { background: var(--c); color: #fff; font-weight: 600; }
-  .alt { background: #fff; color: var(--c); border: 2px solid var(--c); font-weight: 600; }
-  .lang { text-align: right; margin-bottom: 8px; }
-  .lang button { background: none; color: var(--mu); padding: 4px 8px; font-size: .85rem; }
-  .ver { text-align: center; color: #9aa3b0; font-size: .72rem; margin-top: 12px; }
-  .msg { text-align: center; padding: 40px 10px; color: var(--mu); }
-  dialog { border: 0; border-radius: 16px; max-width: 420px; width: calc(100% - 32px); padding: 20px; }
-  dialog::backdrop { background: rgba(0,0,0,.45); }
-  dialog h2 { margin: 0 0 10px; font-size: 1.2rem; }
-  label { display: block; margin: 10px 0 4px; font-size: .9rem; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--tx); min-height: 100vh;
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  main { max-width: 460px; margin: 0 auto; padding: 16px 14px 28px; }
+  .card { background: var(--card); border-radius: 24px; overflow: hidden;
+          box-shadow: 0 10px 34px rgba(16, 24, 40, .14); }
+  .hero { height: 128px; position: relative;
+          background-image: linear-gradient(135deg, rgba(255,255,255,.22), rgba(0,0,0,.30)), linear-gradient(var(--c), var(--c)); }
+  .hero::after { content: ""; position: absolute; inset: 0; opacity: .5;
+          background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.28), transparent 45%); }
+  .logo { position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%); z-index: 1;
+          width: 96px; height: 96px; border-radius: 24px; background: #fff; border: 4px solid var(--card);
+          box-shadow: 0 6px 18px rgba(16, 24, 40, .2); display: grid; place-items: center; overflow: hidden; }
+  .logo img { max-width: 100%; max-height: 100%; object-fit: contain; padding: 6px; }
+  .logo b { font-size: 2rem; color: var(--c); letter-spacing: .02em; }
+  .id { padding: 58px 22px 6px; text-align: center; }
+  h1 { margin: 0; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.01em; }
+  .poste { margin: 6px 0 0; color: var(--tx); font-weight: 500; }
+  .org { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 99px; font-size: .86rem; font-weight: 600;
+         color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .quick { display: flex; justify-content: center; gap: 12px; padding: 16px 18px 6px; flex-wrap: wrap; }
+  .quick a { display: grid; justify-items: center; gap: 6px; width: 70px; text-decoration: none; color: var(--tx); font-size: .78rem; }
+  .quick a span.ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--c);
+                     box-shadow: 0 4px 12px rgba(16, 24, 40, .18); }
+  .quick svg, .info svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .info { list-style: none; margin: 10px 18px 4px; padding: 0; background: var(--soft); border-radius: 16px; }
+  .info li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .info li:first-child { border-top: 0; }
+  .info li > svg { flex: none; margin-top: 2px; color: var(--c); }
+  .info small { display: block; color: var(--mu); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; }
+  .info a { color: var(--tx); text-decoration: none; word-break: break-word; font-weight: 500; }
+  .obs { white-space: pre-line; font-weight: 400; }
+  .cta { padding: 14px 18px 20px; display: grid; gap: 10px; }
+  button { font: inherit; border: 0; border-radius: 14px; padding: 15px; cursor: pointer; }
+  .main { background: var(--c); color: #fff; font-weight: 700; font-size: 1.02rem; box-shadow: 0 6px 16px rgba(16, 24, 40, .2); }
+  .alt { background: transparent; color: var(--c); border: 2px solid var(--c); font-weight: 600; }
+  .foot { text-align: center; color: var(--mu); font-size: .72rem; margin-top: 14px; }
+  .msg { text-align: center; padding: 56px 12px; color: var(--mu); }
+  .off { font-size: .8rem; padding: 6px 4px 14px !important; margin: 0; }
+  dialog { border: 0; border-radius: 20px; max-width: 420px; width: calc(100% - 28px); padding: 22px; background: var(--card); color: var(--tx); }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  dialog h2 { margin: 0 0 8px; font-size: 1.2rem; }
+  label { display: block; margin: 12px 0 4px; font-size: .9rem; color: var(--mu); }
   input[type=text], input[type=email], input[type=tel], textarea {
-    width: 100%; font: inherit; padding: 10px; border: 1px solid #c9d0da; border-radius: 10px; }
-  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: .82rem; color: var(--mu); margin-top: 12px; }
+    width: 100%; font: inherit; padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--tx); }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: .82rem; color: var(--mu); margin-top: 14px; }
   .chk input { margin-top: 3px; }
   .pot { position: absolute; left: -9999px; height: 0; overflow: hidden; }
-  .qr { max-width: 280px; margin: 8px auto 0; }
-  .qr svg { width: 100%; height: auto; display: block; }
-  .qr.big { max-width: 420px; padding: 14px 14px 4px; }
-  .off { font-size: .8rem; padding: 8px 4px !important; }
-  .err { color: #b3261e; font-size: .9rem; margin-top: 8px; min-height: 1.2em; }
-  .ok { color: #1b7a3a; font-weight: 600; text-align: center; padding: 10px 0; }
-  .btns { display: flex; gap: 10px; margin-top: 14px; }
+  .err { color: #d92d20; font-size: .9rem; margin-top: 8px; min-height: 1.2em; }
+  .ok { color: #12843a; font-weight: 600; text-align: center; padding: 10px 0; }
+  .btns { display: flex; gap: 10px; margin-top: 16px; }
   .btns button { flex: 1; }
-  .btns .cancel { background: #eef1f5; color: var(--tx); }
+  .btns .cancel { background: var(--soft); color: var(--tx); }
 </style>
 </head>
 <body>
 <main>
-  <div class="lang"><button id="langBtn" type="button"></button></div>
   <div id="app"><p class="msg" id="loading">…</p></div>
-  <div class="ver">v201226-0821</div>
+  <div class="foot">Carte de visite numérique · v221226-0436</div>
 </main>
-
-<dialog id="dlgQr"><h2 id="qrTitle"></h2><div class="qr" id="qrBox"></div>
-  <div class="btns"><button type="button" class="cancel" id="qrClose"></button></div></dialog>
 
 <dialog id="dlgEx">
   <h2 id="exTitle"></h2>
@@ -83,7 +95,6 @@
 </dialog>
 
 <script src="config.js"></script>
-<script src="qrcode.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -98,19 +109,18 @@
   var qs = new URLSearchParams(location.search);
   var id = (qs.get('c') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
   var source = ['qr', 'nfc', 'lien'].indexOf(qs.get('s')) >= 0 ? qs.get('s') : 'lien';
-  var lang = (qs.get('lang') || navigator.language || 'fr').slice(0, 2).toLowerCase() === 'fr' ? 'fr' : 'en';
+  var lang = (navigator.language || 'fr').slice(0, 2).toLowerCase() === 'fr' ? 'fr' : 'en';
   var ua = navigator.userAgent || '';
   var device = /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'autre';
   var card = null;
-  var qrMode = qs.get('m') === 'qr';
 
   var T = {
     fr: {
       loading: 'Chargement…', unknown: 'Cette carte n\'existe pas ou n\'est plus active.',
       fail: 'Impossible de charger la carte. Réessayez dans un instant.',
-      save: 'Enregistrer le contact', qr: 'Partager par QR code', share: 'Envoyer cette carte', back: 'Voir la carte', exchange: 'Échangeons nos coordonnées',
-      phone: 'Téléphone', mail: 'Courriel', web: 'Site Internet', addr: 'Adresse', obs: 'Observations',
-      qrTitle: 'Scannez pour recevoir ma carte', close: 'Fermer',
+      save: 'Enregistrer le contact', exchange: 'Échangeons nos coordonnées',
+      call: 'Appeler', mail: 'Écrire', web: 'Site', go: 'Itinéraire',
+      phone: 'Téléphone', email: 'Courriel', site: 'Site Internet', addr: 'Adresse', obs: 'Informations',
       exTitle: 'Échangeons nos coordonnées', lNom: 'Votre nom *', lMail: 'Votre adresse e-mail',
       lTel: 'Votre téléphone', lMsg: 'Message (facultatif)', cancel: 'Annuler', send: 'Envoyer',
       consent: 'J\'accepte que ces informations soient transmises à {n} pour me recontacter. Elles ne servent qu\'à cela ; leur suppression peut être demandée à tout moment.',
@@ -118,15 +128,14 @@
       errMail: 'Cette adresse e-mail ne semble pas valide.', errCons: 'Merci de cocher la case de consentement.',
       errSend: 'Envoi impossible pour le moment. Réessayez.', sent: 'Merci, vos coordonnées ont bien été transmises.',
       offline: 'Mode hors ligne : la carte reste utilisable, le suivi sera transmis au retour du réseau.',
-      queued: 'Pas de réseau : vos coordonnées sont conservées sur votre téléphone et seront transmises dès le retour de la connexion.',
-      other: 'EN'
+      queued: 'Pas de réseau : vos coordonnées sont conservées sur votre téléphone et seront transmises dès le retour de la connexion.'
     },
     en: {
       loading: 'Loading…', unknown: 'This card does not exist or is no longer active.',
       fail: 'Unable to load the card. Please try again in a moment.',
-      save: 'Save contact', qr: 'Share by QR code', share: 'Send this card', back: 'View the card', exchange: 'Let\'s exchange contact details',
-      phone: 'Phone', mail: 'Email', web: 'Website', addr: 'Address', obs: 'Notes',
-      qrTitle: 'Scan to receive my card', close: 'Close',
+      save: 'Save contact', exchange: 'Let\'s exchange contact details',
+      call: 'Call', mail: 'Email', web: 'Website', go: 'Directions',
+      phone: 'Phone', email: 'Email', site: 'Website', addr: 'Address', obs: 'Information',
       exTitle: 'Let\'s exchange contact details', lNom: 'Your name *', lMail: 'Your email address',
       lTel: 'Your phone number', lMsg: 'Message (optional)', cancel: 'Cancel', send: 'Send',
       consent: 'I agree that this information is sent to {n} so that they can contact me. It is used for that purpose only; deletion can be requested at any time.',
@@ -134,8 +143,7 @@
       errMail: 'This email address does not look valid.', errCons: 'Please tick the consent box.',
       errSend: 'Sending is not possible right now. Please try again.', sent: 'Thank you, your details have been sent.',
       offline: 'Offline mode: the card stays usable, tracking will be sent when the network is back.',
-      queued: 'No network: your details are kept on your phone and will be sent as soon as the connection is back.',
-      other: 'FR'
+      queued: 'No network: your details are kept on your phone and will be sent as soon as the connection is back.'
     }
   };
   function t(k) { return T[lang][k]; }
@@ -183,7 +191,6 @@
   window.addEventListener('online', flush);
 
   /* ----- Données de la carte ----- */
-  function pick(fr, en) { return lang === 'en' && card[en] ? card[en] : card[fr]; }
   function fullName() { return (card.prenom + ' ' + card.nom).trim(); }
   function webUrl() {
     var s = card.site; if (!s) return '';
@@ -194,9 +201,12 @@
     return [card.rue, l2].filter(Boolean).join(', ');
   }
   function logoSrc() {
-    var l = card.logo; if (!l) return '';
-    if (/^https:\/\//i.test(l)) return l;
-    return /^[\w\-. ]+\.(png|jpe?g|svg|webp)$/i.test(l) ? 'logos/' + encodeURIComponent(l) : '';
+    var l = card.logo || '';
+    return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(l) || /^https:\/\//i.test(l) ? l : '';
+  }
+  function initials() {
+    var s = ((card.prenom || '').charAt(0) + (card.nom || '').charAt(0)).toUpperCase();
+    return s || '?';
   }
   function safeFile() {
     return (fullName() || 'contact').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -207,21 +217,29 @@
   function vEsc(s) {
     return String(s).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
   }
+  function fold(line) {
+    var out = [], i = 0;
+    while (line.length - i > 74) { out.push(line.substr(i, i === 0 ? 74 : 73)); i += (i === 0 ? 74 : 73); }
+    out.push(line.slice(i));
+    return out.join('\r\n ');
+  }
   function vcard() {
     var L = ['BEGIN:VCARD', 'VERSION:3.0'];
     L.push('N:' + vEsc(card.nom) + ';' + vEsc(card.prenom) + ';;;');
     L.push('FN:' + vEsc(fullName()));
     if (card.structure) L.push('ORG:' + vEsc(card.structure));
-    if (pick('poste', 'poste_en')) L.push('TITLE:' + vEsc(pick('poste', 'poste_en')));
+    if (card.poste) L.push('TITLE:' + vEsc(card.poste));
     if (card.telephone) L.push('TEL;TYPE=WORK,VOICE:' + card.telephone.replace(/\s/g, ''));
     if (card.email) L.push('EMAIL;TYPE=INTERNET,WORK:' + card.email);
     if (webUrl()) L.push('URL:' + webUrl());
     if (card.rue || card.cp || card.ville) {
       L.push('ADR;TYPE=WORK:;;' + vEsc(card.rue) + ';' + vEsc(card.ville) + ';;' + vEsc(card.cp) + ';');
     }
-    if (pick('observations', 'observations_en')) L.push('NOTE:' + vEsc(pick('observations', 'observations_en')));
+    if (card.observations) L.push('NOTE:' + vEsc(card.observations));
+    var m = /^data:image\/(png|jpeg|webp);base64,(.+)$/.exec(card.logo || '');
+    if (m && m[1] !== 'webp') L.push('PHOTO;ENCODING=b;TYPE=' + m[1].toUpperCase() + ':' + m[2]);
     L.push('END:VCARD');
-    return L.join('\r\n') + '\r\n';
+    return L.map(fold).join('\r\n') + '\r\n';
   }
   function saveContact() {
     log('enregistrement');
@@ -231,27 +249,6 @@
     a.href = url; a.download = safeFile() + '.vcf';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 15000);
-  }
-
-  /* ----- QR code et partage ----- */
-  function cardUrl(s) { return location.origin + location.pathname + '?c=' + encodeURIComponent(id) + '&s=' + s; }
-  function qrSvg() {
-    var q = qrcode(0, 'M'); q.addData(cardUrl('qr')); q.make();
-    return q.createSvgTag({ scalable: true, margin: 2 });
-  }
-  function showQr() {
-    if (typeof qrcode !== 'function') return;
-    $('qrBox').innerHTML = qrSvg();
-    $('dlgQr').showModal();
-    log('qr');
-  }
-  function shareCard() {
-    log('partage');
-    navigator.share({ title: fullName() + (card.structure ? ' - ' + card.structure : ''), url: cardUrl('lien') })
-      .catch(function () { /* partage annulé */ });
-  }
-  function keepAwake() {
-    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) { }
   }
 
   /* ----- Échange de coordonnées ----- */
@@ -290,78 +287,61 @@
   }
 
   /* ----- Affichage ----- */
-  function fillLabels() {
+  var IC = {
+    phone: '<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    web: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    pin: '<svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    note: '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>'
+  };
+  function quick(href, ic, label, ext) {
+    return '<a href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span class="ic">' + IC[ic] + '</span>' + esc(label) + '</a>';
+  }
+  function info(ic, label, html) {
+    return '<li>' + IC[ic] + '<div><small>' + esc(label) + '</small>' + html + '</div></li>';
+  }
+  function render() {
     var c = card;
-    $('qrTitle').textContent = t('qrTitle'); $('qrClose').textContent = t('close');
+    document.documentElement.lang = lang;
+    if (/^#[0-9a-f]{6}$/i.test(c.couleur)) document.documentElement.style.setProperty('--c', c.couleur);
+    document.title = fullName() + (c.structure ? ' - ' + c.structure : '');
+    var logo = logoSrc(), tel = (c.telephone || '').replace(/\s/g, ''), map = addrLine()
+      ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addrLine()) : '';
+    var h = '<div class="card"><div class="hero"><div class="logo">' +
+      (logo ? '<img src="' + esc(logo) + '" alt="' + esc(c.structure) + '">' : '<b>' + esc(initials()) + '</b>') +
+      '</div></div><div class="id"><h1>' + esc(fullName()) + '</h1>' +
+      (c.poste ? '<p class="poste">' + esc(c.poste) + '</p>' : '') +
+      (c.structure ? '<span class="org">' + esc(c.structure) + '</span>' : '') + '</div>';
+    var q = '';
+    if (tel) q += quick('tel:' + tel, 'phone', t('call'));
+    if (c.email) q += quick('mailto:' + c.email, 'mail', t('mail'));
+    if (webUrl()) q += quick(webUrl(), 'web', t('web'), true);
+    if (map) q += quick(map, 'pin', t('go'), true);
+    if (q) h += '<div class="quick">' + q + '</div>';
+    var rows = '';
+    if (c.telephone) rows += info('phone', t('phone'), '<a href="tel:' + esc(tel) + '">' + esc(c.telephone) + '</a>');
+    if (c.email) rows += info('mail', t('email'), '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>');
+    if (webUrl()) rows += info('web', t('site'), '<a href="' + esc(webUrl()) + '" target="_blank" rel="noopener">' + esc(c.site.replace(/^https?:\/\//i, '')) + '</a>');
+    if (map) rows += info('pin', t('addr'), '<a href="' + esc(map) + '" target="_blank" rel="noopener">' + esc(addrLine()) + '</a>');
+    if (c.observations) rows += info('note', t('obs'), '<span class="obs">' + esc(c.observations) + '</span>');
+    if (rows) h += '<ul class="info">' + rows + '</ul>';
+    h += '<div class="cta"><button type="button" class="main" id="bSave">' + esc(t('save')) + '</button>' +
+         '<button type="button" class="alt" id="bEx">' + esc(t('exchange')) + '</button></div>';
+    if (offline) h += '<p class="msg off">' + esc(t('offline')) + '</p>';
+    h += '</div>';
+    $('app').innerHTML = h;
+    $('bSave').onclick = saveContact;
+    $('bEx').onclick = openExchange;
+
     $('exTitle').textContent = t('exTitle'); $('lNom').textContent = t('lNom'); $('lMail').textContent = t('lMail');
     $('lTel').textContent = t('lTel'); $('lMsg').textContent = t('lMsg');
     $('exCancel').textContent = t('cancel'); $('exSend').textContent = t('send');
     $('lConsent').textContent = t('consent').replace('{n}', fullName() + (c.structure ? ' (' + c.structure + ')' : ''));
   }
-  function setup() {
-    document.documentElement.lang = lang;
-    $('langBtn').textContent = t('other');
-    if (/^#[0-9a-f]{6}$/i.test(card.couleur)) document.documentElement.style.setProperty('--c', card.couleur);
-    document.title = (qrMode ? 'QR ' : '') + fullName() + (card.structure ? ' - ' + card.structure : '');
-  }
-  function row(label, html) { return '<div class="row"><small>' + esc(label) + '</small>' + html + '</div>'; }
-  function render() {
-    qrMode = false;
-    setup();
-    var c = card;
-    var poste = pick('poste', 'poste_en'), logo = logoSrc();
-    var h = '<div class="card"><div class="band"></div><div class="head">';
-    if (logo) h += '<img src="' + esc(logo) + '" alt="' + esc(c.structure) + '" onerror="this.remove()">';
-    h += '<h1>' + esc(fullName()) + '</h1>';
-    if (poste || c.structure) {
-      h += '<p class="role">' + (poste ? esc(poste) : '') + (poste && c.structure ? '<br>' : '') +
-           (c.structure ? '<b>' + esc(c.structure) + '</b>' : '') + '</p>';
-    }
-    h += '</div><div class="rows">';
-    if (c.telephone) h += row(t('phone'), '<a href="tel:' + esc(c.telephone.replace(/\s/g, '')) + '">' + esc(c.telephone) + '</a>');
-    if (c.email) h += row(t('mail'), '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>');
-    if (webUrl()) h += row(t('web'), '<a href="' + esc(webUrl()) + '" target="_blank" rel="noopener">' + esc(c.site.replace(/^https?:\/\//i, '')) + '</a>');
-    if (addrLine()) h += row(t('addr'), '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addrLine()) + '" target="_blank" rel="noopener">' + esc(addrLine()) + '</a>');
-    if (pick('observations', 'observations_en')) h += row(t('obs'), '<span class="obs">' + esc(pick('observations', 'observations_en')) + '</span>');
-    h += '</div><div class="actions"><button type="button" class="main" id="bSave">' + esc(t('save')) + '</button>';
-    if (navigator.share) h += '<button type="button" class="alt" id="bShare">' + esc(t('share')) + '</button>';
-    if (typeof qrcode === 'function') h += '<button type="button" class="alt" id="bQr">' + esc(t('qr')) + '</button>';
-    h += '<button type="button" class="alt" id="bEx">' + esc(t('exchange')) + '</button></div></div>';
-    $('app').innerHTML = h;
-    if (offline) $('app').insertAdjacentHTML('beforeend', '<p class="msg off">' + esc(t('offline')) + '</p>');
-    $('bSave').onclick = saveContact;
-    if ($('bQr')) $('bQr').onclick = showQr;
-    if ($('bShare')) $('bShare').onclick = shareCard;
-    $('bEx').onclick = openExchange;
-
-    fillLabels();
-  }
-
-  function renderQr() {
-    qrMode = true;
-    setup();
-    var c = card;
-    var h = '<div class="card"><div class="band"></div><div class="head"><h1>' + esc(fullName()) + '</h1>';
-    if (c.structure) h += '<p class="role"><b>' + esc(c.structure) + '</b></p>';
-    h += '</div><div class="qr big">' + qrSvg() + '</div><div class="actions">';
-    if (navigator.share) h += '<button type="button" class="alt" id="bShare">' + esc(t('share')) + '</button>';
-    h += '<button type="button" class="main" id="bBack">' + esc(t('back')) + '</button></div></div>';
-    $('app').innerHTML = h;
-    if (offline) $('app').insertAdjacentHTML('beforeend', '<p class="msg off">' + esc(t('offline')) + '</p>');
-    if ($('bShare')) $('bShare').onclick = shareCard;
-    $('bBack').onclick = render;
-    fillLabels();
-    keepAwake();
-  }
-  function draw() { if (qrMode && typeof qrcode === 'function') renderQr(); else render(); }
-
   function message(k) { $('app').innerHTML = '<p class="msg">' + esc(t(k)) + '</p>'; }
 
-  $('langBtn').onclick = function () { lang = lang === 'fr' ? 'en' : 'fr'; if (card) draw(); else { $('langBtn').textContent = t('other'); } };
-  $('qrClose').onclick = function () { $('dlgQr').close(); };
   $('exCancel').onclick = function () { $('dlgEx').close(); };
   $('exForm').addEventListener('submit', sendExchange);
-  $('langBtn').textContent = t('other');
   $('loading').textContent = t('loading');
 
   /* ----- Chargement : réseau, puis mémoire de l'appareil, puis cards.json ----- */
@@ -393,8 +373,7 @@
   loadCard().then(function (res) {
     if (res.error) { message(res.error); return; }
     card = res.card; offline = res.from !== 'net';
-    if (qrMode && typeof qrcode === 'function') { renderQr(); log('qr'); }
-    else { render(); log('vue'); }
+    render(); log('vue');
   });
 })();
 </script>
