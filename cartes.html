@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Mes cartes</title>
-<!-- CDV - Mes cartes (consultation et envoi, code PIN) - version 221226-0524 -->
+<!-- CDV - Mes cartes (consultation et envoi, code PIN) - version 221226-0540 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0b5fa5">
@@ -74,11 +74,13 @@
       <div class="err" id="lerr" role="alert"></div>
       <button class="main" type="submit" style="width:100%">Valider</button>
       <p class="hint">Cet appareil reste connecté 30 jours.</p>
+      <p class="hint"><a href="admin.html" style="color:var(--mu)">Administration</a></p>
     </form>
   </section>
 
   <section id="vList" hidden>
     <h1><span>Mes cartes</span><button class="link" id="bOut" type="button">Se déconnecter</button></h1>
+    <a class="btn quiet" id="bAdm" href="admin.html" style="margin:0 0 12px">Administration des cartes</a>
     <p class="off" id="off" hidden>Hors ligne : les cartes enregistrées sur cet appareil restent utilisables.</p>
     <div id="items"></div>
   </section>
