@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Cartes de visite - administration</title>
-<!-- CDV administration - version 221226-0511 -->
+<!-- CDV administration - version 221226-0524 -->
 <meta name="theme-color" content="#0b5fa5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest-admin.webmanifest">
@@ -96,6 +96,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <button type="button" id="bNew">Nouvelle carte</button>
         <button type="button" class="alt" id="bExp">Exporter cards.json</button>
+        <button type="button" class="alt" id="bColAll">Couleurs d'après les logos</button>
       </div>
       <p class="hint">Les modifications faites sans réseau sont conservées sur cet appareil et envoyées au retour de la connexion. Le fichier cards.json sert de secours aux cartes quand Apps Script est injoignable (à déposer dans GitHub).</p>
       <div id="list"></div>
@@ -158,7 +159,7 @@
 <script>
 (function () {
   'use strict';
-  var STAMP = '221226-0511';
+  var STAMP = '221226-0524';
   var GAS = typeof google !== 'undefined' && google.script && google.script.run;
   var API = window.CDV_API || '';
   var BASE = GAS ? 'https://cdv.vincentlefrant.fr/' : location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
@@ -303,6 +304,63 @@
     $('statsBox').innerHTML = h + '</table>' + (lastSync ? '<p class="hint">Chiffres au ' + esc(new Date(lastSync).toLocaleString('fr-FR')) + '</p>' : '');
   }
 
+  /* ----- Couleur principale d'un logo ----- */
+  function pickColor(d) {                       // d = pixels RGBA ; renvoie #rrggbb ou ''
+    var b = {}, n = 0, i, r, g, bl, a, mx, mn, sat, k, best = '', bw = 0, o;
+    for (i = 0; i < d.length; i += 4) {
+      a = d[i + 3]; if (a < 128) continue;
+      r = d[i]; g = d[i + 1]; bl = d[i + 2];
+      mx = Math.max(r, g, bl); mn = Math.min(r, g, bl);
+      if (mx > 235 && mn > 215) continue;       // blanc
+      sat = mx ? (mx - mn) / mx : 0;
+      if (sat < 0.25) continue;                 // gris, noir
+      k = (r >> 5) + ',' + (g >> 5) + ',' + (bl >> 5);
+      o = b[k] || (b[k] = { w: 0, r: 0, g: 0, b: 0, n: 0 });
+      o.w += sat; o.r += r; o.g += g; o.b += bl; o.n++; n++;
+    }
+    for (k in b) if (b[k].w > bw) { bw = b[k].w; best = k; }
+    if (!best) return '';
+    o = b[best];
+    var c = [o.r / o.n, o.g / o.n, o.b / o.n];
+    var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+    if (lum > 0.62) { var f = 0.62 / lum; c = c.map(function (x) { return x * f; }); }   // reste lisible avec du texte blanc
+    return '#' + c.map(function (x) { var h = Math.round(x).toString(16); return h.length < 2 ? '0' + h : h; }).join('');
+  }
+  function logoColor(src) {
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var s = 64, cv = document.createElement('canvas'); cv.width = s; cv.height = s;
+          var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, s, s);
+          res(pickColor(cx.getImageData(0, 0, s, s).data));
+        } catch (e) { res(''); }
+      };
+      im.onerror = function () { res(''); };
+      im.src = src;
+    });
+  }
+  function applyLogoColor(logoId, then) {
+    var src = logoData(logoId);
+    if (!src) { then(''); return; }
+    logoColor(src).then(then);
+  }
+  function colorsFromLogos() {
+    var todo = cards.filter(function (c) { return c.logo && logoData(c.logo); });
+    if (!todo.length) { alert('Aucune carte n\'a de logo.'); return; }
+    if (!confirm('Remplacer la couleur de ' + todo.length + ' carte(s) par la couleur principale de leur logo ?')) return;
+    var left = todo.length, done = 0;
+    todo.forEach(function (c) {
+      applyLogoColor(c.logo, function (col) {
+        if (col && col !== c.couleur) {
+          c.couleur = col; done++;
+          pending = pending.filter(function (x) { return x.id !== c.id; }); pending.push(c);
+        }
+        if (--left === 0) { if (done) { persist(); render(); sync(); } alert(done + ' couleur(s) mise(s) à jour.'); }
+      });
+    });
+  }
+
   /* ----- Edition d'une carte ----- */
   function buildForm() {
     var h = '';
@@ -314,6 +372,9 @@
       else h += '<label for="' + id + '">' + esc(f[1]) + '</label><input type="' + (f[2] === 'text' ? 'text' : f[2]) + '" id="' + id + '" maxlength="500" autocomplete="off">';
     });
     $('fields').innerHTML = h;
+    var lc = $('f_couleur'); lc.insertAdjacentHTML('afterend', '<button type="button" class="alt sm" id="bColLogo" style="margin-top:6px">Reprendre la couleur du logo</button>');
+    $('bColLogo').onclick = function () { var id = $('f_logo').value; if (!id) { $('ferr').textContent = 'Choisissez d\'abord un logo.'; return; } $('ferr').textContent = ''; applyLogoColor(id, function (c) { if (c) $('f_couleur').value = c; else $('ferr').textContent = 'Couleur non détectée : saisissez-la à la main.'; }); };
+    $('f_logo').addEventListener('change', function () { var id = $('f_logo').value; if (id) applyLogoColor(id, function (c) { if (c) $('f_couleur').value = c; }); });
   }
   function fillLogoSelect(cur) {
     var h = '<option value="">Aucun logo</option>', has = !cur;
@@ -511,6 +572,7 @@
   });
   $('bNew').onclick = function () { openEdit(null); };
   $('bExp').onclick = exportJson;
+  $('bColAll').onclick = colorsFromLogos;
   $('bEch').onclick = loadEch;
   $('bLogo').onclick = openLogo;
   $('lgFile').addEventListener('change', pickFile);

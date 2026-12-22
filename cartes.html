@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Mes cartes</title>
-<!-- CDV - Mes cartes (consultation et envoi, code PIN) - version 221226-0511 -->
+<!-- CDV - Mes cartes (consultation et envoi, code PIN) - version 221226-0524 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0b5fa5">
@@ -49,6 +49,17 @@
   .qr { max-width: 400px; margin: 0 auto 14px; background: #fff; border-radius: 16px; padding: 12px; }
   .qr svg { width: 100%; height: auto; display: block; }
   .btns { display: grid; gap: 8px; }
+  .dt { text-align: center; }
+  .dt .hero { background: var(--c); background-image: linear-gradient(135deg, rgba(255,255,255,.22), rgba(0,0,0,.30)); height: 80px; border-radius: 16px 16px 0 0; margin: -18px -18px 0; }
+  .dt .lg { width: 84px; height: 84px; margin: -42px auto 8px; border: 4px solid var(--card); border-radius: 22px; }
+  .dt h2 { margin: 4px 0 2px; font-size: 1.35rem; }
+  .dt .po { color: var(--mu); margin: 0 0 2px; }
+  .dt .st { color: var(--c); font-weight: 700; margin: 0 0 12px; }
+  .dt ul { list-style: none; margin: 0 0 14px; padding: 0; text-align: left; }
+  .dt li { padding: 9px 4px; border-top: 1px solid var(--line); }
+  .dt li small { display: block; color: var(--mu); font-size: .78rem; }
+  .dt li a { color: var(--c); text-decoration: none; word-break: break-all; }
+  .dt li span { white-space: pre-line; }
   [hidden] { display: none !important; }
   .off { font-size: .8rem; color: var(--mu); text-align: center; margin: 4px 0 12px; }
 </style>
@@ -70,6 +81,14 @@
     <h1><span>Mes cartes</span><button class="link" id="bOut" type="button">Se déconnecter</button></h1>
     <p class="off" id="off" hidden>Hors ligne : les cartes enregistrées sur cet appareil restent utilisables.</p>
     <div id="items"></div>
+  </section>
+
+  <section id="vDet" class="dt" hidden>
+    <div class="box" id="dBox"></div>
+    <div class="btns" style="margin-top:12px">
+      <button class="main" type="button" id="dQr">Afficher le QR code</button>
+      <button class="quiet" type="button" id="dBack">Retour à mes cartes</button>
+    </div>
   </section>
 
   <section id="vQr" class="qrv" hidden>
@@ -109,7 +128,7 @@
   }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
-  function show(id) { ['vLogin', 'vList', 'vQr'].forEach(function (x) { $(x).hidden = (x !== id); }); }
+  function show(id) { ['vLogin', 'vList', 'vDet', 'vQr'].forEach(function (x) { $(x).hidden = (x !== id); }); }
 
   /* ----- API ----- */
   function post(body) {
@@ -154,7 +173,8 @@
       h += '<div class="item" style="--c:' + color(c) + '"><div class="top"><div class="lg">' +
         (logoOk(c.logo) ? '<img src="' + esc(c.logo) + '" alt="">' : '<b>' + esc(initials(c)) + '</b>') +
         '</div><div class="nm"><b>' + esc(c.titre || c.structure || name(c)) + '</b><small>' + esc(name(c)) + (c.poste ? ' - ' + esc(c.poste) : '') + '</small></div></div>' +
-        '<div class="acts"><button class="main wide" data-a="qr" data-id="' + esc(c.id) + '" style="background:' + color(c) + '">Afficher le QR code</button>' +
+        '<div class="acts"><button class="quiet wide" data-a="view" data-id="' + esc(c.id) + '">Voir le contenu de la carte</button>' +
+        '<button class="main wide" data-a="qr" data-id="' + esc(c.id) + '" style="background:' + color(c) + '">Afficher le QR code</button>' +
         '<button class="alt" data-a="send" data-id="' + esc(c.id) + '" style="color:' + color(c) + ';border-color:' + color(c) + '">Envoyer</button>' +
         '<button class="quiet" data-a="copy" data-id="' + esc(c.id) + '">Copier le lien</button></div></div>';
     });
@@ -163,6 +183,28 @@
     if (want && !jumped) { jumped = true; if (find(want)) openQr(want); }
   }
   function find(id) { var r = null; cards.forEach(function (c) { if (c.id === id) r = c; }); return r; }
+
+  /* ----- Contenu de la carte ----- */
+  function row(label, html) { return html ? '<li><small>' + esc(label) + '</small>' + html + '</li>' : ''; }
+  function openDet(id) {
+    var c = find(id); if (!c) return;
+    current = c;
+    var addr = [c.rue, ((c.cp || '') + ' ' + (c.ville || '')).trim()].filter(Boolean).join(', ');
+    var site = c.site ? (/^https?:\/\//i.test(c.site) ? c.site : 'https://' + c.site) : '';
+    var h = '<div class="dt" style="--c:' + color(c) + '"><div class="hero"></div><div class="lg">' +
+      (logoOk(c.logo) ? '<img src="' + esc(c.logo) + '" alt="">' : '<b>' + esc(initials(c)) + '</b>') + '</div>' +
+      '<h2>' + esc(name(c)) + '</h2>' + (c.poste ? '<p class="po">' + esc(c.poste) + '</p>' : '') +
+      (c.structure ? '<p class="st">' + esc(c.structure) + '</p>' : '') + '<ul>' +
+      row('Téléphone', c.telephone ? '<a href="tel:' + esc(c.telephone.replace(/\s/g, '')) + '">' + esc(c.telephone) + '</a>' : '') +
+      row('Courriel', c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '') +
+      row('Site Internet', site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(c.site) + '</a>' : '') +
+      row('Adresse', addr ? '<span>' + esc(addr) + '</span>' : '') +
+      row('Observations', c.observations ? '<span>' + esc(c.observations) + '</span>' : '') +
+      '</ul></div>';
+    $('dBox').innerHTML = h; show('vDet'); window.scrollTo(0, 0);
+  }
+  $('dQr').onclick = function () { if (current) openQr(current.id); };
+  $('dBack').onclick = function () { current = null; show('vList'); };
 
   /* ----- QR plein écran et envoi ----- */
   function qrSvg(url) { var q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ scalable: true, margin: 2 }); }
@@ -189,7 +231,7 @@
   $('items').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-a]'); if (!b) return;
     var id = b.getAttribute('data-id'), a = b.getAttribute('data-a');
-    if (a === 'qr') openQr(id); else if (a === 'send') send(id); else if (a === 'copy') copy(cardUrl(id, 'lien'), b);
+    if (a === 'view') openDet(id); else if (a === 'qr') openQr(id); else if (a === 'send') send(id); else if (a === 'copy') copy(cardUrl(id, 'lien'), b);
   });
   $('qShare').onclick = function () { if (current) send(current.id); };
   $('qBack').onclick = function () { current = null; show('vList'); };
