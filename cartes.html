@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Mes cartes</title>
-<!-- CDV - Mes cartes (consultation et envoi, code PIN) - version 221226-0436 -->
+<!-- CDV - Mes cartes (consultation et envoi, code PIN) - version 221226-0511 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0b5fa5">
@@ -153,7 +153,7 @@
     cards.forEach(function (c) {
       h += '<div class="item" style="--c:' + color(c) + '"><div class="top"><div class="lg">' +
         (logoOk(c.logo) ? '<img src="' + esc(c.logo) + '" alt="">' : '<b>' + esc(initials(c)) + '</b>') +
-        '</div><div class="nm"><b>' + esc(c.structure || name(c)) + '</b><small>' + esc(name(c)) + (c.poste ? ' - ' + esc(c.poste) : '') + '</small></div></div>' +
+        '</div><div class="nm"><b>' + esc(c.titre || c.structure || name(c)) + '</b><small>' + esc(name(c)) + (c.poste ? ' - ' + esc(c.poste) : '') + '</small></div></div>' +
         '<div class="acts"><button class="main wide" data-a="qr" data-id="' + esc(c.id) + '" style="background:' + color(c) + '">Afficher le QR code</button>' +
         '<button class="alt" data-a="send" data-id="' + esc(c.id) + '" style="color:' + color(c) + ';border-color:' + color(c) + '">Envoyer</button>' +
         '<button class="quiet" data-a="copy" data-id="' + esc(c.id) + '">Copier le lien</button></div></div>';
@@ -169,7 +169,7 @@
   function openQr(id) {
     var c = find(id); if (!c) return;
     current = c;
-    $('qName').textContent = name(c); $('qSub').textContent = c.structure || c.poste || '';
+    $('qName').textContent = c.titre || name(c); $('qSub').textContent = c.structure || c.poste || '';
     $('qBox').innerHTML = qrSvg(cardUrl(id, 'qr'));
     $('qShare').hidden = !navigator.share;
     show('vQr'); log(id, 'qr');

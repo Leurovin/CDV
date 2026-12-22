@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Cartes de visite - administration</title>
-<!-- CDV administration - version 221226-0436 -->
+<!-- CDV administration - version 221226-0511 -->
 <meta name="theme-color" content="#0b5fa5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest-admin.webmanifest">
@@ -158,7 +158,7 @@
 <script>
 (function () {
   'use strict';
-  var STAMP = '221226-0436';
+  var STAMP = '221226-0511';
   var GAS = typeof google !== 'undefined' && google.script && google.script.run;
   var API = window.CDV_API || '';
   var BASE = GAS ? 'https://cdv.vincentlefrant.fr/' : location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
@@ -168,6 +168,7 @@
 
   var FIELDS = [
     ['id', 'Identifiant (dans l\'adresse de la carte)', 'text'], ['actif', 'Carte active', 'check'],
+    ['titre', 'Nom de la carte (visible uniquement dans les listes)', 'text'],
     ['prenom', 'Prénom', 'text'], ['nom', 'NOM', 'text'],
     ['poste', 'Poste', 'text'],
     ['structure', 'Structure', 'text'], ['telephone', 'Téléphone (vide = non affiché)', 'tel'],
@@ -176,7 +177,7 @@
     ['observations', 'Observations', 'area'],
     ['logo', 'Logo de la structure', 'logo'], ['couleur', 'Couleur d\'accent (ex. #0b5fa5)', 'text']
   ];
-  var PUB = FIELDS.map(function (f) { return f[0]; }).filter(function (k) { return k !== 'actif'; });
+  var PUB = FIELDS.map(function (f) { return f[0]; }).filter(function (k) { return k !== 'actif' && k !== 'titre'; });
 
   var KEY = 'cdv_adm', TK = 'cdv_adm_tok';
   var tok = '', cards = [], stats = {}, logos = [], pending = [], lastSync = 0, syncing = false, editing = null;
@@ -272,8 +273,8 @@
   function renderCards() {
     var h = '';
     cards.forEach(function (c) {
-      h += '<div class="row"><div class="nm"><b>' + esc((c.prenom + ' ' + c.nom).trim() || c.id) + '</b>' +
-        '<small>' + esc(c.id) + (c.structure ? ' - ' + esc(c.structure) : '') + '</small></div>' +
+      h += '<div class="row"><div class="nm"><b>' + esc(c.titre || c.structure || (c.prenom + ' ' + c.nom).trim() || c.id) + '</b>' +
+        '<small>' + esc(c.id) + ' - ' + esc((c.prenom + ' ' + c.nom).trim()) + (c.structure ? ' - ' + esc(c.structure) : '') + '</small></div>' +
         '<span class="tag ' + (c.actif ? '' : 'off') + '">' + (c.actif ? 'active' : 'désactivée') + '</span>' +
         (isPending(c.id) ? '<span class="tag wait">en attente d\'envoi</span>' : '') +
         '<button class="alt sm" data-a="edit" data-id="' + esc(c.id) + '">Modifier</button>' +
